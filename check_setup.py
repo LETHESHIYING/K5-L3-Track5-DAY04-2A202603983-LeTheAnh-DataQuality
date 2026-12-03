@@ -22,7 +22,9 @@ def kiem(ten: str, ok: bool, goi_y: str = "") -> bool:
 
 
 def chay(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, *args], capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+    # "-X utf8" is a command-line option, so it still applies when args start with "-I" (isolated mode ignores PYTHON* env vars).
+    return subprocess.run([sys.executable, "-X", "utf8", *args], capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", cwd=ROOT)
 
 
 def main() -> int:
@@ -41,12 +43,12 @@ def main() -> int:
     r = chay("scripts/chay_pipeline.py")
     if not kiem("chạy thử scripts/chay_pipeline.py", r.returncode == 0,
                 "xem lỗi bên dưới, rồi chạy: python3 scripts/chay_pipeline.py"):
-        print(r.stdout[-2000:] + r.stderr[-2000:])
+        print((r.stdout or "")[-2000:] + (r.stderr or "")[-2000:])
         return 1
     r = chay("-I", "bo-thuc-hanh/bo-sung/scripts/profile.py", "du-lieu/chuyen_di_10_dong.csv")
     if not kiem("chạy thử script hồ sơ dữ liệu trên file 10 dòng", r.returncode == 0,
                 "xem lỗi bên dưới"):
-        print(r.stdout[-2000:] + r.stderr[-2000:])
+        print((r.stdout or "")[-2000:] + (r.stderr or "")[-2000:])
         return 1
     print("Sẵn sàng. Mở docs/lab/huong-dan-hoc-vien-ngay-4.html trong trình duyệt khi vào lab.")
     print("Chọn công cụ và thử đọc CSV, chạy Python theo bo-thuc-hanh/HUONG-DAN.md.")
